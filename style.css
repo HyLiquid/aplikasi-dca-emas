@@ -190,36 +190,36 @@ h1, h2, h3, h4, h5, h6, .font-outfit {
 }
 
 .custom-slider::-webkit-slider-thumb {
-  height: 18px;
-  width: 18px;
+  height: 24px;
+  width: 24px;
   border-radius: 50%;
   background: var(--gold-primary);
   cursor: pointer;
   -webkit-appearance: none;
-  margin-top: -6px;
-  box-shadow: 0 0 10px var(--gold-glow-strong);
+  margin-top: -9px;
+  box-shadow: 0 0 12px var(--gold-glow-strong);
   transition: background-color 0.2s, transform 0.1s;
 }
 
 .custom-slider::-webkit-slider-thumb:hover {
   background: var(--gold-light);
-  transform: scale(1.15);
+  transform: scale(1.1);
 }
 
 .custom-slider::-moz-range-thumb {
-  height: 18px;
-  width: 18px;
+  height: 24px;
+  width: 24px;
   border-radius: 50%;
   background: var(--gold-primary);
   cursor: pointer;
-  box-shadow: 0 0 10px var(--gold-glow-strong);
+  box-shadow: 0 0 12px var(--gold-glow-strong);
   border: none;
   transition: background-color 0.2s, transform 0.1s;
 }
 
 .custom-slider::-moz-range-thumb:hover {
   background: var(--gold-light);
-  transform: scale(1.15);
+  transform: scale(1.1);
 }
 
 /* Gold Glowing Button */

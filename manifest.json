@@ -1,0 +1,24 @@
+{
+  "short_name": "DCA Emas",
+  "name": "Simulasi DCA Emas Bulanan",
+  "description": "Kalkulator DCA Investasi Emas Batangan Terhadap Inflasi Indonesia",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "./index.html",
+  "background_color": "#070a13",
+  "theme_color": "#d4af37",
+  "display": "standalone",
+  "orientation": "portrait"
+}
