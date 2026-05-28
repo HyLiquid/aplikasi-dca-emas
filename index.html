@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulasi DCA Emas (XAU) Bulanan | Kalkulator Finansial Premium</title>
+  <meta name="description" content="Simulasikan investasi rutin bulanan (DCA) emas batangan XAU. Hitung modal, nilai akumulasi investasi nominal, dan nilai riil yang disesuaikan dengan inflasi Indonesia.">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Custom CSS Layer -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Tailwind Custom Colors Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: {
+              50: '#fefdf4',
+              100: '#fdfbe7',
+              200: '#f9f6c3',
+              300: '#f2ec92',
+              400: '#e6db5d',
+              500: '#d4af37', // Gold Primary
+              600: '#b89327',
+              700: '#95711c',
+              800: '#755419',
+              900: '#614417',
+              950: '#38240a',
+            },
+            slate: {
+              950: '#070a13',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="p-4 md:p-8 animate-fade-in-up">
+  
+  <div class="max-w-7xl mx-auto">
+    <!-- Header Premium -->
+    <header class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between border-b border-yellow-500/10 pb-6">
+      <div class="flex items-center gap-4 mb-4 md:mb-0">
+        <div class="w-12 h-12 rounded-xl bg-gold-dark-gradient border border-gold-500/30 flex items-center justify-center text-gold-500 text-2xl shadow-[0_0_15px_rgba(212,175,55,0.2)]">
+          <i class="fa-solid fa-coins animate-pulse"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl md:text-3xl font-extrabold text-gold-gradient tracking-tight">Simulasi DCA Emas (XAU) Bulanan</h1>
+          <p class="text-xs md:text-sm text-slate-400">Rencanakan investasi masa depan dengan kalkulator daya beli riil terhadap inflasi</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="text-right hidden sm:block">
+          <span class="text-xs text-slate-500 block">Indeks Harga Emas Batangan</span>
+          <span class="text-xs font-semibold text-gold-400 bg-gold-500/10 border border-gold-500/20 px-2 py-0.5 rounded-md">
+            <i class="fa-solid fa-chart-line mr-1"></i> XAU / IDR Proyeksi
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Grid Dashboard -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Kolom Kiri: Form Input -->
+      <section class="lg:col-span-4 flex flex-col gap-6">
+        <div class="glass-panel p-6">
+          <h2 class="text-lg font-bold text-slate-100 mb-5 pb-3 border-b border-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-sliders text-gold-500 text-sm"></i> Parameter Simulasi
+          </h2>
+          
+          <form id="dca-form" class="flex flex-col gap-5" onsubmit="event.preventDefault();">
+            
+            <!-- Input 1: Nominal Bulanan -->
+            <div class="flex flex-col gap-2">
+              <label for="monthly-investment" class="text-xs font-semibold text-slate-300 uppercase tracking-wider flex justify-between">
+                <span>Nominal Per Bulan</span>
+                <span class="text-gold-400 font-normal">Rupiah (Rp)</span>
+              </label>
+              <div class="form-input-container">
+                <span class="input-prefix text-sm">Rp</span>
+                <input 
+                  type="text" 
+                  id="monthly-investment" 
+                  name="monthly-investment" 
+                  class="custom-input input-with-prefix text-right font-outfit text-lg font-semibold text-gold-200" 
+                  placeholder="1.000.000"
+                  value="1.000.000"
+                  required
+                >
+              </div>
+              <p class="text-[10px] text-slate-500 italic mt-0.5">Saran: Minimal Rp 100.000 agar pertumbuhan terasa optimal.</p>
+            </div>
+
+            <!-- Input 2: Jangka Waktu Pembelian -->
+            <div class="flex flex-col gap-2">
+              <div class="flex justify-between items-center text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                <label for="duration-years">Jangka Waktu</label>
+                <div class="flex items-center gap-1 font-outfit text-sm font-bold text-gold-300 bg-slate-900 border border-slate-800 px-2.5 py-0.5 rounded">
+                  <span id="duration-val">10</span> <span class="text-xs font-normal text-slate-500">Tahun</span>
+                </div>
+              </div>
+              <input 
+                type="range" 
+                id="duration-slider" 
+                min="1" 
+                max="30" 
+                value="10" 
+                class="custom-slider"
+              >
+              <input 
+                type="number" 
+                id="duration-years" 
+                min="1" 
+                max="30" 
+                value="10" 
+                class="hidden"
+              >
+            </div>
+
+            <!-- Input 3: Asumsi CAGR Emas per Tahun -->
+            <div class="flex flex-col gap-2">
+              <div class="flex justify-between items-center text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                <label for="cagr-rate">Asumsi CAGR Emas / Tahun</label>
+                <div class="flex items-center gap-1 font-outfit text-sm font-bold text-gold-300 bg-slate-900 border border-slate-800 px-2.5 py-0.5 rounded">
+                  <span id="cagr-val">9.0</span> <span class="text-xs font-normal text-slate-500">%</span>
+                </div>
+              </div>
+              <input 
+                type="range" 
+                id="cagr-slider" 
+                min="1" 
+                max="25" 
+                step="0.5" 
+                value="9" 
+                class="custom-slider"
+              >
+              <input 
+                type="number" 
+                id="cagr-rate" 
+                min="1" 
+                max="25" 
+                step="0.1" 
+                value="9.0" 
+                class="hidden"
+              >
+              <p class="text-[10px] text-slate-500">Historis CAGR emas jangka panjang global/lokal berkisar antara 8% - 11% per tahun.</p>
+            </div>
+
+            <!-- Input 4: Asumsi Inflasi Indonesia per Tahun -->
+            <div class="flex flex-col gap-2">
+              <div class="flex justify-between items-center text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                <label for="inflation-rate">Asumsi Inflasi / Tahun</label>
+                <div class="flex items-center gap-1 font-outfit text-sm font-bold text-red-400 bg-slate-900 border border-slate-800 px-2.5 py-0.5 rounded">
+                  <span id="inflation-val">4.0</span> <span class="text-xs font-normal text-slate-500">%</span>
+                </div>
+              </div>
+              <input 
+                type="range" 
+                id="inflation-slider" 
+                min="1" 
+                max="15" 
+                step="0.5" 
+                value="4" 
+                class="custom-slider"
+              >
+              <input 
+                type="number" 
+                id="inflation-rate" 
+                min="1" 
+                max="15" 
+                step="0.1" 
+                value="4.0" 
+                class="hidden"
+              >
+              <p class="text-[10px] text-slate-500">Rata-rata inflasi historis Indonesia berada di kisaran 3% - 6% per tahun.</p>
+            </div>
+
+            <!-- Tombol Hitung -->
+            <button 
+              type="button" 
+              id="btn-calculate" 
+              class="btn-gold w-full mt-4 flex items-center justify-center gap-2 py-3.5 shine-gold"
+            >
+              <i class="fa-solid fa-calculator"></i>
+              <span>HITUNG SIMULASI</span>
+            </button>
+          </form>
+        </div>
+        
+        <!-- Info Edukasi Finansial -->
+        <div class="glass-panel p-5 bg-gold-dark-gradient/5">
+          <h3 class="text-xs font-bold text-gold-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <i class="fa-solid fa-lightbulb"></i> Mengapa Nilai Riil Penting?
+          </h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Inflasi mengikis daya beli uang Anda. Dengan menghitung <strong>Nilai Riil</strong>, Anda dapat mengetahui nilai setara uang hasil investasi tersebut jika dibelanjakan pada hari ini di masa depan. Emas bertindak sebagai pelindung kekayaan (hedging) yang hebat karena nilai pertumbuhannya yang sering kali mengungguli inflasi nasional.
+          </p>
+        </div>
+      </section>
+      
+      <!-- Kolom Kanan: Hasil Visualisasi & Tabel -->
+      <section class="lg:col-span-8 flex flex-col gap-6">
+        
+        <!-- Empty State Placeholder -->
+        <div id="empty-state" class="glass-panel p-12 flex flex-col items-center justify-center text-center gap-6 min-h-[500px] transition-all duration-500">
+          <div class="w-24 h-24 rounded-full bg-gold-500/5 border border-gold-500/20 flex items-center justify-center text-gold-500 text-4xl shadow-[0_0_30px_rgba(212,175,55,0.05)] mb-2">
+            <i class="fa-solid fa-chart-pie animate-pulse"></i>
+          </div>
+          <div>
+            <h2 class="text-xl font-bold text-slate-100">Kalkulator Siap Digunakan</h2>
+            <p class="text-slate-400 max-w-md mx-auto mt-2 text-sm">
+              Sesuaikan nominal tabungan bulanan dan asumsi pertumbuhan di panel kiri, kemudian klik tombol <strong>"Hitung Simulasi"</strong> untuk melihat visualisasi dan rincian tabel pertumbuhan tahunan.
+            </p>
+          </div>
+          <button 
+            type="button" 
+            id="btn-quick-run" 
+            class="px-5 py-2.5 rounded-lg border border-gold-500/30 text-gold-400 text-xs font-semibold hover:bg-gold-500/10 transition-all duration-300 flex items-center gap-2"
+          >
+            <i class="fa-solid fa-circle-play"></i> Gunakan Nilai Default & Hitung
+          </button>
+        </div>
+
+        <!-- Result Section (Di-reveal via JS) -->
+        <div id="results" class="result-section flex flex-col gap-6 w-full animate-fade-in-up">
+          
+          <!-- Tiga Summary Cards Teratas -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            
+            <!-- Card 1: Total Modal Disetor -->
+            <div class="glass-panel p-5 summary-card flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Modal Disetor</span>
+                <span class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 text-sm">
+                  <i class="fa-solid fa-wallet"></i>
+                </span>
+              </div>
+              <div>
+                <span class="text-xs text-slate-500 block">Akumulasi Pokok</span>
+                <span id="sum-capital" class="text-lg md:text-xl font-extrabold text-slate-100 font-outfit">Rp 0</span>
+              </div>
+            </div>
+
+            <!-- Card 2: Nilai Akhir Investasi (Nominal) -->
+            <div class="glass-panel p-5 summary-card flex flex-col justify-between border-l-2 border-l-gold-500">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Nilai Akhir (Nominal)</span>
+                <span class="w-8 h-8 rounded-lg bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-500 text-sm">
+                  <i class="fa-solid fa-circle-arrow-up"></i>
+                </span>
+              </div>
+              <div>
+                <span class="text-xs text-gold-400 block font-semibold flex items-center gap-1">
+                  Return Proyeksi Emas 
+                  <span id="sum-nominal-growth" class="badge-gold">0%</span>
+                </span>
+                <span id="sum-nominal" class="text-xl md:text-2xl font-extrabold text-gold-light font-outfit">Rp 0</span>
+              </div>
+            </div>
+
+            <!-- Card 3: Nilai Riil Terinflasi -->
+            <div class="glass-panel p-5 summary-card flex flex-col justify-between border-l-2 border-l-red-500">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Nilai Riil (Daya Beli)</span>
+                <span class="w-8 h-8 rounded-lg bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400 text-sm">
+                  <i class="fa-solid fa-shield-halved"></i>
+                </span>
+              </div>
+              <div>
+                <span class="text-xs text-red-400 block font-semibold flex items-center gap-1">
+                  Daya Beli Masa Depan
+                  <span id="sum-real-ratio" class="bg-red-500/10 text-red-400 border border-red-500/25 text-[10px] font-semibold px-2 py-0.5 rounded-full">0%</span>
+                </span>
+                <span id="sum-real" class="text-xl md:text-2xl font-extrabold text-red-300 font-outfit">Rp 0</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Bagian Chart Visual Proyeksi -->
+          <div class="glass-panel p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                  <i class="fa-solid fa-chart-area text-gold-500"></i> Visualisasi Proyeksi Pertumbuhan Emas Bulanan (DCA)
+                </h3>
+                <p class="text-xs text-slate-500">Perbandingan pertumbuhan modal vs nominal nilai akhir vs daya beli riil</p>
+              </div>
+              <div class="flex items-center gap-3 text-[10px] sm:text-xs">
+                <span class="flex items-center gap-1 text-slate-400">
+                  <span class="w-3 h-3 rounded-full bg-slate-600 block"></span> Modal Pokok
+                </span>
+                <span class="flex items-center gap-1 text-gold-400">
+                  <span class="w-3 h-3 rounded-full bg-gold-500 block"></span> Nilai Nominal
+                </span>
+                <span class="flex items-center gap-1 text-red-400">
+                  <span class="w-3 h-3 rounded-full bg-red-400 block"></span> Nilai Riil
+                </span>
+              </div>
+            </div>
+            <div class="relative w-full h-[300px] md:h-[350px]">
+              <canvas id="growthChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Tabel Rincian Tahunan -->
+          <div class="glass-panel p-5 overflow-hidden">
+            <div class="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                  <i class="fa-solid fa-table text-gold-500"></i> Tabel Pertumbuhan Tahunan
+                </h3>
+                <p class="text-xs text-slate-500">Rincian modal, bunga/pertumbuhan emas bulanan yang diakumulasikan per tahun</p>
+              </div>
+              <button 
+                type="button" 
+                id="btn-export-csv" 
+                class="px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900/50 text-slate-400 hover:text-gold-400 hover:border-gold-500/20 text-xs font-semibold transition-all duration-300 flex items-center gap-1.5"
+              >
+                <i class="fa-solid fa-file-arrow-down"></i> Export CSV
+              </button>
+            </div>
+            
+            <div class="overflow-x-auto w-full max-h-[400px] rounded-lg border border-slate-800/80">
+              <table class="custom-table" id="yearly-table">
+                <thead>
+                  <tr>
+                    <th>Tahun</th>
+                    <th>Modal Setor/Thn</th>
+                    <th>Akumulasi Modal</th>
+                    <th>Pertumbuhan Emas/Thn</th>
+                    <th class="text-right">Saldo Akhir Tahun</th>
+                  </tr>
+                </thead>
+                <tbody id="yearly-table-body">
+                  <!-- JS dynamically populates here -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+      </main>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-12 text-center border-t border-slate-900 pt-6 pb-8 text-slate-500 text-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <p>&copy; 2026 Simulasi DCA Emas (XAU) Bulanan. Dibuat dengan presisi finansial.</p>
+      </div>
+      <div class="flex gap-4">
+        <span class="hover:text-gold-400 cursor-pointer"><i class="fa-solid fa-shield-halved mr-1"></i> Disclamer Finansial</span>
+        <span class="hover:text-gold-400 cursor-pointer"><i class="fa-solid fa-envelope mr-1"></i> Hubungi Kami</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Vanilla JS binding script -->
+  <script src="app.js"></script>
+</body>
+</html>
